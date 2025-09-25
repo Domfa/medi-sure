@@ -22,7 +22,7 @@ Medi-Sure — Real-Time Health Insurance Claims Network
 
 ```
  ┌──────────┐       ┌───────────┐       ┌───────────┐
- │ Provider │───▶   │ HealthRail│───▶  │ Insurer   │
+ │ Provider | ───▶  │ MediSure  │───▶  │ Insurer   │
  └──────────┘       │   API     │       └───────────┘
                     │ + Workers │
                     └────┬──────┘
@@ -80,13 +80,13 @@ medi-sure/
 
 ---
 
-## ⚡ Quick Start
+##  Quick Start
 
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/yourusername/healthrail.git
-cd healthrail
+git clone https://github.com/yourusername/medi-sure.git
+cd medi-sure
 npm install
 ```
 
@@ -113,7 +113,7 @@ API runs at `http://localhost:3000`.
 
 ---
 
-## 🔑 Example API Flows
+##  Example API Flows
 
 ### 1. **Check Eligibility**
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:3000/settlements/run
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 ### Unit Tests
 
@@ -190,7 +190,7 @@ node tests/concurrency/transfer-storm.js
 
 ---
 
-## 👥 User Roles
+##  User Roles
 
 * **Policyholder** — view coverage, balances, history.
 * **Provider** — check eligibility, submit claims, track payouts.
@@ -199,7 +199,7 @@ node tests/concurrency/transfer-storm.js
 
 ---
 
-## 📖 Demo Scenarios
+##  Demo Scenarios
 
 1. Provider checks eligibility for patient Ada (₦50,000).
 2. System approves → returns `PREAUTH-123`.
@@ -210,7 +210,7 @@ node tests/concurrency/transfer-storm.js
 
 ---
 
-## 🧩 How This Maps to Backend Skills
+##  How This Maps to Backend Skills
 
 * **Wallets + Transfers** → Deposit, withdraw, transfer logic.
 * **Idempotency** → `txnId` & `claimRef` guard against duplicates.
@@ -220,11 +220,9 @@ node tests/concurrency/transfer-storm.js
 * **Redis** → Caching eligibility checks & wallet balances.
 * **Ledger** → Immutable audit trail for every transaction.
 
-This app directly showcases advanced backend concepts from your assessment **applied in a real-world SaaS scenario**.
-
 ---
 
-## 📊 Roadmap
+##  Roadmap
 
 * [x] Wallets + Transactions
 * [x] Pre-Authorization & Eligibility
@@ -236,14 +234,8 @@ This app directly showcases advanced backend concepts from your assessment **app
 
 ---
 
-## ⚖️ License
+##  License
 
 MIT — free to use and modify.
 
 ---
-
-👉 This README will make your repo **look like a production-grade SaaS project** while still highlighting the **exact backend skills your assessment tested**.
-
----
-
-Do you want me to also prepare the **`docs/architecture.md`** (with diagrams + decisions like why we use FOR UPDATE, reserved balances, idempotency keys) so the repo looks like you thought deeply about the system?
