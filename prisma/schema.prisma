@@ -20,14 +20,15 @@ model User {
   firstName String?
   lastName  String?
   otp String?
-  role       Role     @default(USER)
+  role       Role     @default(POLICYHOLDER)
   isVerified Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 enum Role {
-  USER
+  POLICYHOLDER
+  INSURER
+  PROVIDER
   ADMIN
-  DOCTOR
 }

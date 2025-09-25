@@ -22,4 +22,11 @@ export class CreateUserDto {
 
   @ApiProperty()
   password: string;
+
+  @ApiProperty({
+    description: 'The role of the user',
+    example: 'POLICYHOLDER',
+    enum: ['POLICYHOLDER', 'INSURER', 'PROVIDER', 'ADMIN'],
+  })
+  role: 'POLICYHOLDER' | 'INSURER' | 'PROVIDER' | 'ADMIN';
 }
