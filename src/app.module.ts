@@ -8,6 +8,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { EmailModule } from './email/email.module';
 import Redis from 'ioredis';
 import { BullModule } from '@nestjs/bullmq';
+import { WalletsModule } from './wallets/wallets.module';
+import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
   imports: [PassportModule.register({ defaultStrategy: 'jwt' }),
@@ -20,7 +22,7 @@ import { BullModule } from '@nestjs/bullmq';
       host: 'localhost',
       port: 6379,
     },
-  }), PrismaModule, AuthModule, RedisModule, EmailModule],
+  }), PrismaModule, AuthModule, RedisModule, EmailModule, WalletsModule, TransactionsModule],
   controllers: [],
   providers: [JwtStrategy, RedisModule],
 })

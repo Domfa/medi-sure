@@ -24,6 +24,8 @@ model User {
   isVerified Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  Wallet Wallet[]
 }
 
 enum Role {
@@ -31,4 +33,63 @@ enum Role {
   INSURER
   PROVIDER
   ADMIN
+}
+
+model Wallet {
+  id           String       @id @default(uuid())
+  ownerId      String
+  owner        User         @relation(fields: [ownerId], references: [id])
+  currency     String       @default("NGN")
+  balance      Decimal      @default(0)
+  reserved     Decimal      @default(0) // for pre-authorization holds
+  version      Int          @default(0) // optimistic concurrency
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  ledger       LedgerEntry[]
+
+  transactionsFrom Transaction[] @relation("FromWallet")
+
+
+  transactionTo Transaction[] @relation("ToWallet")
+}
+
+model LedgerEntry {
+  id           String   @id @default(uuid())
+  walletId     String
+  wallet       Wallet   @relation(fields: [walletId], references: [id])
+  txnId        String?
+  delta        Decimal
+  balanceAfter Decimal
+  createdAt    DateTime @default(now())
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  type        String   // "DEPOSIT" | "WITHDRAW" | "TRANSFER"
+  amount      Decimal
+  currency    String
+  fromWallet  String?
+  toWallet    String?
+  status     TxnStatus @default(PENDING)
+  txnId       String?  @unique
+  createdAt   DateTime @default(now())
+
+  from        Wallet?   @relation("FromWallet", fields: [fromWallet], references: [id])
+  to          Wallet?   @relation("ToWallet", fields: [toWallet], references: [id])
+
+}
+
+model IdempotencyKey {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  ownerId   String? 
+  status    String   @default("PROCESSING") // PROCESSING | COMPLETED | FAILED
+  response  Json?
+  createdAt DateTime @default(now())
+}
+
+enum TxnStatus {
+  PENDING
+  COMPLETED
+  FAILED
 }

@@ -33,6 +33,7 @@
     "argon2": "^0.44.0",
     "bullmq": "^5.58.8",
     "class-validator": "^0.14.2",
+    "decimal.js": "^10.6.0",
     "handlebars": "^4.7.8",
     "ioredis": "^5.7.0",
     "nodemailer": "^7.0.5",
