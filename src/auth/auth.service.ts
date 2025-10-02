@@ -1,5 +1,7 @@
+import { InjectQueue } from '@nestjs/bullmq';
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { Queue } from 'bullmq';
 import { EmailTemplates } from 'src/constants';
 import { CreateUserDto } from 'src/dto/create-user.dto';
 import { SigninDto } from 'src/dto/sign-in.dto';
@@ -9,7 +11,6 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { RedisService } from 'src/redis/redis.service';
 import { hashPassword, verifyPassword } from 'src/utils/argon';
 import { generateOtp } from 'src/utils/generate-otp';
-import { generateReferralCode } from 'src/utils/generate-referral-code';
 
 @Injectable()
 export class AuthService {
@@ -17,7 +18,8 @@ export class AuthService {
         private prisma: PrismaService,
         private readonly jwt: JwtService,
         private readonly redis: RedisService,
-        private readonly emailService: EmailService
+        private readonly emailService: EmailService,
+        @InjectQueue('email-queue') private readonly emailQueue: Queue,
     ) { }
 
     async register(data: CreateUserDto) {
@@ -35,12 +37,14 @@ export class AuthService {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 password: hashedPassword,
+                role: data.role
 
             }
         })
 
         await this.redis.set(`otp:${newUser.email}`, otp, 600);
-        await this.emailService.sendEmail({
+
+        await this.emailQueue.add('send-email', {
             message_id: EmailTemplates.OTP,
             email_address: newUser.email,
             subject: 'Your OTP Code',
@@ -69,7 +73,7 @@ export class AuthService {
         const payload = { sub: user.id, role: user.role };
         const token = await this.jwt.signAsync(payload);
 
-        return { accessToken: token };
+        return { message: 'User successfully logged in', accessToken: token };
     }
 
     async verifyOtp(dto: VerifyOtp) {
@@ -85,13 +89,13 @@ export class AuthService {
 
         await this.redis.del(`otp:${dto.email}`);
 
-        await this.emailService.sendEmail({
+        await this.emailQueue.add('send-email', {
             message_id: EmailTemplates.WELCOME,
             email_address: user.email,
             subject: 'Welcome to Medi-Sure',
             content: {
                 name: `${user.firstName} ${user.lastName}`,
-                loginUrl: 'https://github.com/Domfa'
+                loginUrl: ''
             }
         });
         return {
@@ -110,17 +114,25 @@ export class AuthService {
 
         const cachedOtp = await this.redis.get(`otp:${email}`);
         if (cachedOtp) {
-            throw new BadRequestException('OTP already sent. Please check your email.');
+            await this.emailQueue.add('send-email', {
+                message_id: EmailTemplates.OTP,
+                email_address: user.email,
+                subject: 'Your OTP Code',
+                content: { cachedOtp, name: `${user.firstName} ${user.lastName}` }
+            });
+            return { message: 'OTP resent successfully' };
         }
 
         const otp = await generateOtp();
         await this.redis.set(`otp:${email}`, otp, 600);
 
-        await this.emailService.sendEmail({
+        await this.emailQueue.add('send-email', {
             message_id: EmailTemplates.OTP,
             email_address: user.email,
             subject: 'Your OTP Code',
             content: { otp, name: `${user.firstName} ${user.lastName}` }
         });
+
+        return { message: 'OTP resent successfully' };
     }
 }

@@ -7,13 +7,22 @@ import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { EmailModule } from './email/email.module';
 import Redis from 'ioredis';
+import { BullModule } from '@nestjs/bullmq';
+import { WalletsModule } from './wallets/wallets.module';
+import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
   imports: [PassportModule.register({ defaultStrategy: 'jwt' }),
   JwtModule.register({
     secret: process.env.JWT_SECRET,
     signOptions: { expiresIn: '1h' },
-  }), PrismaModule, AuthModule, RedisModule, EmailModule],
+  }),
+  BullModule.forRoot({
+    connection: {
+      host: 'localhost',
+      port: 6379,
+    },
+  }), PrismaModule, AuthModule, RedisModule, EmailModule, WalletsModule, TransactionsModule],
   controllers: [],
   providers: [JwtStrategy, RedisModule],
 })

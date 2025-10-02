@@ -6,17 +6,18 @@ export class RedisService {
     constructor(@Inject('REDIS_CLIENT') private readonly client: Redis) { }
 
     /** Save value with expiry (TTL in seconds) */
-    async set(key: string, value: string, ttlSeconds?: number) {
+    async set(key: string, value: any, ttlSeconds?: number) {
+        const payload = JSON.stringify(value);
         if (ttlSeconds) {
-            await this.client.set(key, value, 'EX', ttlSeconds);
+            await this.client.set(key, payload, 'EX', ttlSeconds);
         } else {
-            await this.client.set(key, value);
+            await this.client.set(key, payload);
         }
     }
 
-    /** Get value */
-    async get(key: string): Promise<string | null> {
-        return this.client.get(key);
+    async get<T = any>(key: string): Promise<T | null> {
+        const raw = await this.client.get(key);
+        return raw ? JSON.parse(raw) : null;
     }
 
     /** Delete key */
